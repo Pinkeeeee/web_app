@@ -1,0 +1,3 @@
+[doh] trained model: XGB
+[doh] feature_count: 17
+[doh] artifact saved: /home/haha/code/Graduate_Design/web_app/model_artifacts/doh_artifact.pkl

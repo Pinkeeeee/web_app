@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+        <div class="container">
+            <div class="row clearfix">
+                <div class="col-md-12 column">
+                    
+                    
+                    <div class="jumbotron p-5 mb-4 rounded-3 border border-secondary shadow" style="background-color: var(--card-bg); color: var(--text-main);">
+                        <h1>
+                            相关性分析
+                        </h1>
+                       
+                        <!--<p>
+                             <a class="btn btn-primary btn-large" href="#">开启体验之旅</a>
+                        </p>-->
+                        
+                        <p class="text-muted">下图为特征相关性热力图，便于观察冗余关系。</p>
+                        <img src="{{ url_for('static', filename='imgs/doh_corr_heatmap.png') }}" alt="Heatmap" width="1050" style="max-width: 100%; border: 1px solid var(--line); border-radius: 10px;"/>
+                        <h2>保留的特征</h2>
+                        <ul class="list-group list-group-flush border">
+                            {% for feature in features %}
+                                <li class="list-group-item" style="font-size: 18px; background-color: var(--surface); color: var(--text-main); border-color: var(--line);">{{ feature }}</li>
+                            {% endfor %}
+                        </ul>
+                        <h2>共保留{{ features | length }}个特征</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+{% endblock %}

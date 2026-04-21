@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+        <div class="container">
+            <div class="row clearfix">
+                <div class="col-md-12 column">
+                    
+                    
+                    <div class="jumbotron p-5 mb-4 rounded-3 border border-secondary shadow" style="background-color: var(--card-bg); color: var(--text-main);">
+                        <h1>
+                            Boruta 特征筛选与模型评估
+                        </h1>
+                        <p>
+                            页面展示 Boruta 入选特征、优选模型和评估结果。
+                        </p>
+                        <h2>Boruta特征选择</h2>
+                        <ul>
+                            {% for feature in features %}
+                                <li  style="font-size: 20px;">{{ feature }}</li>
+                            {% endfor %}
+                        </ul>
+                        <h2>共选出{{ features | length }}个特征</h2>
+                        <!--<p>
+                             <a class="btn btn-primary btn-large" href="#">开启体验之旅</a>
+                        </p>-->
+                        <h2>最佳的两个模型</h2>
+                        <p>其定义: 各评估指标中, precision的值排第一和第二对应的模型</p>
+                        <ul>
+                            {% for model in best_two_model %}
+                                <li style="font-size: 20px;">{{ model }}</li>
+                            {% endfor %}
+                        </ul>
+                        <h2>模型表现如下：</h2>
+                        <div id="table-container"></div>
+                        <div id="chart-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+{% endblock %}
+
+{% block scripts %}
+<script id="model-result-data" type="application/json">{{ model_result | safe }}</script>
+<script>
+    if (typeof echarts !== 'undefined' && document.getElementById('chart-container')) {
+        var dataNode = document.getElementById('model-result-data');
+        var resultData = [];
+        if (dataNode && dataNode.textContent) {
+            try {
+                resultData = JSON.parse(dataNode.textContent);
+            } catch (e) {
+                console.error('Failed to parse model_result JSON.', e);
+            }
+        }
+
+        var tableHtml = '<table class="table table-striped table-bordered table-hover mt-4 text-center"><thead><tr><th>模型</th><th>Accuracy</th><th>Precision</th><th>F1-Score</th><th>AUC</th><th>TPR</th><th>FPR</th><th>Run Time (s)</th></tr></thead><tbody>';
+        var models = [], accuracies = [], precisions = [], f1s = [];
+
+        resultData.forEach(function(row) {
+            tableHtml += '<tr><td>' + row.model + '</td><td>' + parseFloat(row.accuracy).toFixed(4) + '</td><td>' + parseFloat(row.precision).toFixed(4) + '</td><td>' + parseFloat(row.f1).toFixed(4) + '</td><td>' + parseFloat(row.auc).toFixed(4) + '</td><td>' + parseFloat(row.TPR).toFixed(4) + '</td><td>' + parseFloat(row.FPR).toFixed(4) + '</td><td>' + parseFloat(row.run_time).toFixed(4) + '</td></tr>';
+            models.push(row.model);
+            accuracies.push(parseFloat(row.accuracy));
+            precisions.push(parseFloat(row.precision));
+            f1s.push(parseFloat(row.f1));
+        });
+        tableHtml += '</tbody></table>';
+        document.getElementById('table-container').innerHTML = tableHtml;
+
+        var chartDom = document.getElementById('chart-container');
+        chartDom.style.height = '400px';
+        var myChart = echarts.init(chartDom);
+        var option = {
+            backgroundColor: 'transparent',
+            title: { text: '模型性能对比图', textStyle: { color: '#0f172a' } },
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+            legend: { data: ['Accuracy', 'Precision', 'F1-Score'], textStyle: { color: '#334155' } },
+            grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+            xAxis: { type: 'category', data: models, axisLabel: { color: '#334155' } },
+            yAxis: { type: 'value', min: 0, max: 1.0, axisLabel: { color: '#334155' } },
+            series: [
+                { name: 'Accuracy', type: 'bar', data: accuracies, itemStyle: { color: '#0f766e' } },
+                { name: 'Precision', type: 'bar', data: precisions, itemStyle: { color: '#2563eb' } },
+                { name: 'F1-Score', type: 'bar', data: f1s, itemStyle: { color: '#b45309' } }
+            ]
+        };
+        myChart.setOption(option);
+        window.addEventListener('resize', function() { myChart.resize(); });
+    }
+</script>
+{% endblock %}

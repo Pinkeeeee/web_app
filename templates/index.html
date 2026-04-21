@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+
+{% block content %}
+<style>
+.workspace-hero {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%);
+    padding: 2rem;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+}
+
+.workspace-title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.workspace-desc {
+    margin-top: 10px;
+    margin-bottom: 0;
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+
+.workspace-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.workspace-chip {
+    display: inline-block;
+    background: var(--brand-soft);
+    color: var(--brand);
+    border: 1px solid #bae6fd;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    margin-bottom: 12px;
+}
+
+@media (max-width: 768px) {
+    .workspace-hero {
+        padding: 1.25rem;
+    }
+
+    .workspace-title {
+        font-size: 1.5rem;
+    }
+}
+</style>
+<div class="workspace-hero">
+    <span class="workspace-chip">实时检测工作台</span>
+    <h1 class="workspace-title">欢迎回来，{{ current_username if current_username else '分析员' }}</h1>
+    <p class="workspace-desc">这里可以完成从文件上传、流量解析到结果判定的完整流程。先上传数据包，再进入解析与检测，系统会给出清晰的流量判定结果。</p>
+
+    <div class="workspace-actions">
+        <a href="{{ url_for('upload_file') }}" class="btn btn-cyber btn-lg"><i class="fa-solid fa-radar-border me-1"></i> 开始检测</a>
+        <a href="{{ url_for('files_list') }}" class="btn btn-outline-light btn-lg"><i class="fa-solid fa-folder-open me-1"></i> 查看解析结果</a>
+    </div>
+</div>
+{% endblock %}

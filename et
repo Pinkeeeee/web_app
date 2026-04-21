@@ -1,0 +1,78 @@
+Help on class DataFrameToMatrix in module zat.dataframe_to_matrix:
+
+class DDaattaaFFrraammeeTTooMMaattrriixx(builtins.object)
+ |  DataFrameToMatrix: Class that converts a DataFrame to a Numpy Matrix (ndarray)
+ |  Notes:
+ |      fit_transform: Does a fit and a transform and returns the transformed matrix
+ |      transform: Based on previous fit parameters returns the transformed matrix
+ |  More Info: https://supercowpowers.github.io/zat/dataframe_to_matrix.html
+ |  
+ |  # Nullable integer arrays are currently not handled by Numpy
+ |  # Cast Nullable integer arrays to float32
+ |  null_int_types = [pd.UInt16Dtype, pd.UInt32Dtype, pd.UInt64Dtype, pd.Int64Dtype]
+ |  for col in _internal_df:
+ |      if type(_internal_df[col].dtype) in null_int_types:
+ |          _internal_df[col] = _internal_df[col].astype(np.float32)
+ |  
+ |  Methods defined here:
+ |  
+ |  ____iinniitt____(self)
+ |      Initialize the DataFrameToMatrix class
+ |  
+ |  ffiitt__ttrraannssffoorrmm(self, input_df, normalize=True, nan_replace=-999, copy=True)
+ |      Convert the dataframe to a matrix (numpy ndarray)
+ |      Args:
+ |          input_df (dataframe): The dataframe to convert
+ |          normalize (bool): Boolean flag to normalize numeric columns (default=True)
+ |  
+ |  nnoorrmmaalliizzee__nnuummeerriicc(self, df)
+ |      Normalize (mean normalize) the numeric columns in the dataframe
+ |      Args:
+ |          df (dataframe): The dataframe to normalize
+ |      Returns:
+ |          None but note that the numeric columns of the dataframe are modified
+ |  
+ |  ttrraannssffoorrmm(self, input_df, copy=True)
+ |      Convert the dataframe to a matrix (numpy ndarray)
+ |      Args:
+ |          input_df (dataframe): The dataframe to convert
+ |  
+ |  ----------------------------------------------------------------------
+ |  Static methods defined here:
+ |  
+ |  ffiitt__ccaatteeggoorryy__nnaannss(df)
+ |      ONLY FIT: Convert np.NaNs to a category 'NaN'
+ |  
+ |  lloocckk__ccaatteeggoorriiccaall(df)
+ |      Lock the categorical column types to a specific ordered list of categories
+ |      Args:
+ |          df (dataframe): The dataframe to lock categorical columns
+ |      Returns:
+ |          None but note that the dataframe is modified to 'lock' the categorical columns
+ |  
+ |  oobbjjeecctt__ttoo__ccaatteeggoorriiccaall(df)
+ |      Run a heuristic on the object columns to determine whether it contains categorical values
+ |         if the heuristic decides it's categorical then the type of the column is changed
+ |      Args:
+ |          df (dataframe): The dataframe to check for categorical data
+ |      Returns:
+ |          None but the dataframe columns are modified
+ |  
+ |  ssaanniittyy__cchheecckk__ccaatteeggoorriiccaall(df)
+ |      Sanity check for 'dimensionality explosion' on categorical types
+ |      Args:
+ |          df (dataframe): The dataframe to check the categorical columns
+ |      Returns:
+ |          None
+ |  
+ |  ttrraannssffoorrmm__ccaatteeggoorryy__nnaannss(df)
+ |      ONLY TRANSFORM: Convert np.NaNs to a category 'NaN'
+ |  
+ |  ----------------------------------------------------------------------
+ |  Data descriptors defined here:
+ |  
+ |  ____ddiicctt____
+ |      dictionary for instance variables (if defined)
+ |  
+ |  ____wweeaakkrreeff____
+ |      list of weak references to the object (if defined)

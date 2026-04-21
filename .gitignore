@@ -1,0 +1,11 @@
+
+*.log               # 忽略所有 .log 结尾的文件（* 是通配符）
+build/              # 忽略任意位置下的 build 文件夹
+*.csv
+*.txt
+CIC-IDS/
+logs/
+uploads/
+/zeek_scripts/
+*.jpg
+*.png

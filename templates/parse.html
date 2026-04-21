@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+        <div class="container">
+            <div class="row clearfix">
+                <div class="col-md-12 column">
+                    
+                    
+                    <div class="jumbotron p-5 mb-4 rounded-3 border border-secondary shadow" style="background-color: var(--card-bg); color: var(--text-main);">
+                        <h1>
+                            文件解析！
+                        </h1>
+                        <p>
+                            这是文件解析页面
+                        </p>
+                        {% if parsed_log_dir %}
+                        <div class="alert alert-success" style="margin-top:12px;">
+                            解析成功，日志目录：{{ parsed_log_dir }}
+                            <a class="btn btn-success" style="margin-left: 10px;" href="{{ url_for('predict', log_dir=parsed_log_dir) }}">一键去最终检测</a>
+                        </div>
+                        {% endif %}
+                        <!--<p>
+                             <a class="btn btn-primary btn-large" href="#">Learn more</a>
+                        </p>-->
+                        <form action="http://127.0.0.1:5000/Parse" method="post">
+                            <select name="file_name">
+                                {% for file in files %}
+                                    <option value="{{ file }}">{{ file }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="submit" value="提交">
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+{% endblock %}

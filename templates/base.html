@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-bs-theme="light">
+<head>
+    <!-- Load D3 and ECharts for data visualization -->
+    <script src="https://d3js.org/d3.v4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}加密恶意流量检测系统{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='imgs/icon.svg') }}" type="image/x-icon" />
+    <link rel="shortcut icon" href="{{ url_for('static', filename='imgs/icon.svg') }}" type="image/x-icon" />
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --line: #e2e8f0;
+            --line-strong: #cbd5e1;
+            --text-main: #0b1220;
+            --text-muted: #334155;
+            --brand: #0f766e;
+            --brand-soft: #ecfeff;
+            --danger-soft: #fef2f2;
+            --danger: #b91c1c;
+            --success-soft: #ecfdf5;
+            --success: #166534;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 0% 0%, rgba(148, 163, 184, 0.12), transparent 40%),
+                linear-gradient(180deg, #f8fafc 0%, #f3f6fb 100%);
+            color: var(--text-main);
+            font-family: 'Noto Sans SC', sans-serif;
+            padding-top: 72px;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--text-main);
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .navbar-brand {
+            color: var(--text-main) !important;
+            font-weight: 700;
+            font-size: 1.12rem;
+            letter-spacing: 0.01em;
+        }
+
+        .nav-link {
+            color: var(--text-muted) !important;
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--text-main) !important;
+        }
+
+        .dropdown-menu {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+        }
+
+        .dropdown-item {
+            color: var(--text-main);
+        }
+
+        .dropdown-header {
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .dropdown-item:hover {
+            background: var(--surface-soft);
+            color: var(--text-main);
+        }
+
+        .panel,
+        .card,
+        .jumbotron {
+            background: var(--surface) !important;
+            border: 1px solid var(--line) !important;
+            border-radius: 14px !important;
+            color: var(--text-main);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .panel-heading,
+        .card-header {
+            background: var(--surface-soft);
+            border-bottom: 1px solid var(--line);
+            font-weight: 600;
+        }
+
+        .table {
+            color: var(--text-main);
+            --bs-table-bg: transparent;
+            --bs-table-striped-bg: #f8fafc;
+            --bs-table-hover-bg: #f1f5f9;
+        }
+
+        thead {
+            border-bottom: 1px solid var(--line-strong);
+        }
+
+        .form-control,
+        .form-select {
+            background: #fff;
+            color: var(--text-main);
+            border: 1px solid var(--line-strong);
+            border-radius: 10px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+        }
+
+        .btn-primary,
+        .btn-info,
+        .btn-success,
+        .btn-cyber {
+            background: var(--brand);
+            border: 1px solid var(--brand);
+            color: #fff;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover,
+        .btn-info:hover,
+        .btn-success:hover,
+        .btn-cyber:hover {
+            background: #0d9488;
+            border-color: #0d9488;
+            color: #fff;
+        }
+
+        .btn-outline-light {
+            border-color: var(--line-strong);
+            color: var(--text-main);
+        }
+
+        .btn-outline-light:hover {
+            background: var(--surface-soft);
+            border-color: var(--line-strong);
+            color: var(--text-main);
+        }
+
+        .user-badge {
+            background: var(--surface-soft);
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+        }
+
+        .alert {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            color: var(--text-main);
+            border-radius: 10px;
+        }
+
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        .text-white {
+            color: var(--text-main) !important;
+        }
+
+        .label,
+        .badge.text-bg-light {
+            color: var(--text-main) !important;
+            background: #eef2f7 !important;
+            border: 1px solid var(--line);
+        }
+
+        .danger-label {
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            background: var(--danger-soft);
+        }
+
+        .safe-label {
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+            background: var(--success-soft);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 64px;
+            }
+
+            .navbar-brand {
+                font-size: 1rem;
+            }
+        }
+
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('home') }}">
+                <i class="fa-solid fa-shield-virus"></i> 恶意流量检测系统
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('home') }}">主页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('upload_file') }}">上传文件</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('parse_file') }}">解析文件</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('files_list') }}">解析结果</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('predict') }}">最终检测</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">相关细节</a>
+                        <ul class="dropdown-menu">
+                            <li><h6 class="dropdown-header">DOH 分析</h6></li>
+                            <li><a class="dropdown-item" href="{{ url_for('data_doh_show') }}"><i class="fa-solid fa-database me-2"></i> DOH 数据集概览</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('corr_analysis_doh') }}"><i class="fa-solid fa-magnifying-glass-chart me-2"></i> 相关性分析 (Corr)</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('boruta_doh') }}"><i class="fa-solid fa-filter me-2"></i> 特征筛选 (Boruta)</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('feature_lighting_doh') }}"><i class="fa-solid fa-bolt me-2"></i> 轻量化特征 (Feature LT)</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="https://www.unb.ca/cic/datasets/dohbrw-2020.html" target="_blank"><i class="fa-solid fa-link me-2"></i> DOH 数据源</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto align-items-center">
+                    {% if current_user_id %}
+                        {% if current_user_role == 'admin' %}
+                            <li class="nav-item me-3">
+                                <a class="nav-link text-warning" href="{{ url_for('audit_logs') }}"><i class="fa-solid fa-clipboard-list"></i> 审计日志</a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle user-badge text-white" href="#" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-user-astronaut text-info"></i> {{ current_username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket me-2"></i> 退出登录</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item me-2">
+                            <a class="btn btn-cyber btn-sm" href="{{ url_for('login') }}"><i class="fa-solid fa-right-to-bracket"></i> 登录</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-outline-light btn-sm" href="{{ url_for('register') }}"><i class="fa-solid fa-user-plus"></i> 注册</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <div class="mt-3">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show shadow" role="alert">
+                            <i class="fa-solid fa-circle-info me-2"></i> {{ message }}
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

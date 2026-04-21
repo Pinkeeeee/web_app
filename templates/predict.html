@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+  .predict-shell {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    padding: 1.5rem;
+  }
+
+  .predict-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .predict-note {
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .result-box {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-soft);
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 12px 0 8px;
+  }
+
+  .result-card {
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .result-card .k {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+  }
+
+  .result-card .v {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-main);
+    word-break: break-all;
+  }
+
+  .result-main {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .result-chart-wrap {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    background: var(--surface);
+  }
+
+  #flow-ratio-chart {
+    width: 100%;
+    height: 280px;
+  }
+
+  .danger-label,
+  .safe-label {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 992px) {
+    .result-main {
+      grid-template-columns: 1fr;
+    }
+
+    .predict-shell {
+      padding: 1rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <div class="container">
+      <div class="row clearfix">
+        <div class="col-md-12 column">
+          
+
+          
+
+          <div class="predict-shell">
+            <div class="predict-header">
+              <h1 class="h3 mb-0">最终检测</h1>
+              <span class="badge text-bg-light border">DoH 场景</span>
+            </div>
+            <p class="predict-note">选择日志目录后，系统会调用已训练模型完成流量判定，并给出恶意与正常流量占比。</p>
+
+            
+
+            <form method="post" action="{{ url_for('predict') }}">
+              <div class="form-group">
+                <label for="dataset">检测数据集</label>
+                
+              </div>
+
+              <div class="form-group">
+                <label for="log_dir">日志目录</label>
+                <input class="form-control" id="log_dir" name="log_dir" value="{{ preset_log_dir or '' }}" placeholder="例如: test26032101 或 /abs/path/to/logdir" />
+                {% if log_folders and log_folders|length > 0 %}
+                  <p style="margin-top: 8px;">可选目录：</p>
+                  <div>
+                    {% for folder in log_folders %}
+                      <span class="label label-default" style="margin-right:6px;">{{ folder }}</span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+
+              <button class="btn btn-primary" type="submit">开始检测</button>
+            </form>
+
+            {% if result %}
+            <div class="result-box">
+              <h3>检测结果</h3>
+              <div class="result-main">
+                <div>
+                  <div class="result-grid">
+                    <div class="result-card">
+                      <div class="k">数据集</div>
+                      <div class="v">{{ result.dataset }}</div>
+                    </div>
+                    <div class="result-card">
+                      <div class="k">最佳模型</div>
+                      <div class="v">{{ result.best_model }}</div>
+                    </div>
+                    <div class="result-card">
+                      <div class="k">样本流数</div>
+                      <div class="v">{{ result.total_flows }}</div>
+                    </div>
+                    <div class="result-card">
+                      <div class="k">恶意流数</div>
+                      <div class="v">{{ result.malicious_count }}</div>
+                    </div>
+                    <div class="result-card">
+                      <div class="k">正常流数</div>
+                      <div class="v">{{ result.benign_count }}</div>
+                    </div>
+                    <div class="result-card">
+                      <div class="k">恶意占比</div>
+                      <div class="v">{{ '%.2f'|format(result.malicious_ratio * 100) }}%</div>
+                    </div>
+                    <div class="result-card">
+                      <div class="k">风险等级</div>
+                      <div class="v">{{ result.risk_level }}</div>
+                    </div>
+                  </div>
+
+                  <p>日志目录：{{ result.log_dir }}</p>
+                  <p class="text-muted">建议：{{ result.recommendation }}</p>
+                  <p>
+                    最终判定：
+                    {% if result.final_label == 'Malicious' %}
+                      <span class="danger-label">恶意流量</span>
+                    {% else %}
+                      <span class="safe-label">正常流量</span>
+                    {% endif %}
+                  </p>
+                </div>
+
+                <div class="result-chart-wrap">
+                  <div id="flow-ratio-chart"></div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+{% if result %}
+<script>
+  (function () {
+    const chartDom = document.getElementById('flow-ratio-chart');
+    if (!chartDom || typeof echarts === 'undefined') return;
+
+    const maliciousCount = Number('{{ result.malicious_count|default(0) }}');
+    const benignCount = Number('{{ result.benign_count|default(0) }}');
+    const total = maliciousCount + benignCount;
+
+    const chart = echarts.init(chartDom);
+    const option = {
+      backgroundColor: 'transparent',
+      tooltip: {
+        trigger: 'item',
+        formatter: '{b}: {c} ({d}%)'
+      },
+      legend: {
+        bottom: 0,
+        textStyle: { color: '#1f2937' }
+      },
+      series: [
+        {
+          name: '流量占比',
+          type: 'pie',
+          radius: ['40%', '72%'],
+          center: ['50%', '46%'],
+          avoidLabelOverlap: true,
+          label: {
+            color: '#1f2937',
+            formatter: '{b}\n{d}%'
+          },
+          itemStyle: {
+            borderColor: '#f8fafc',
+            borderWidth: 2
+          },
+          data: [
+            { value: maliciousCount, name: '恶意流量', itemStyle: { color: '#ff6b6b' } },
+            { value: benignCount, name: '正常流量', itemStyle: { color: '#39ff14' } }
+          ]
+        }
+      ],
+      graphic: total === 0 ? {
+        type: 'text',
+        left: 'center',
+        top: 'middle',
+        style: {
+          text: '无可用流量数据',
+          fill: '#475569',
+          font: '14px Roboto Mono'
+        }
+      } : undefined
+    };
+
+    chart.setOption(option);
+    window.addEventListener('resize', function () {
+      chart.resize();
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

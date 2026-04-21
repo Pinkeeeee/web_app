@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+        <div class="container">
+            <div class="row clearfix">
+                <div class="col-md-12 column">
+                    
+                    
+                    <div class="jumbotron p-5 mb-4 rounded-3 border border-secondary shadow" style="background-color: var(--card-bg); color: var(--text-main);">
+                        <h1>
+                            数据概览
+                        </h1>
+                        <p>
+                            这里展示当前 DOH 数据集的类别构成。
+                        </p>
+                        <table class="table table-striped table-bordered text-center" style="font-size: 18px;">
+                            <thead>
+                                <tr>
+                                    <th>类别</th>
+                                    <th>数量</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for name, size in data.items() %}
+                                <tr>
+                                    <td>{{ name }}</td>
+                                    <td>{{ size }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <!--<p>
+                             <a class="btn btn-primary btn-large" href="#">开启体验之旅</a>
+                        </p>-->
+                        <svg id="myChart" width="960" height="500"></svg>
+                        <script>
+                            var data = JSON.parse('{{ data | tojson | safe }}');
+                            var width = 960,
+                                height = 500,
+                                radius = Math.min(width, height) / 2;
+                        
+                            var color = d3.scaleOrdinal()
+                                .range(["#0f766e", "#2563eb", "#b45309", "#7c3aed", "#be123c", "#0369a1", "#475569", "#15803d", "#9a3412", "#334155"]);
+                        
+                            var arc = d3.arc()
+                                .outerRadius(radius - 10)
+                                .innerRadius(0);
+                        
+                            var pie = d3.pie()
+                                .sort(null)
+                                .value(function(d) { return d.value; });
+                        
+                            var svg = d3.select("#myChart")
+                                .attr("width", width)
+                                .attr("height", height)
+                                .append("g")
+                                .attr("transform", "translate(" + width / 2 + "," + height / 2 + ")");
+                        
+                            var g = svg.selectAll(".arc")
+                                .data(pie(d3.entries(data)))
+                                .enter().append("g")
+                                .attr("class", "arc");
+                        
+                            g.append("path")
+                                .attr("d", arc)
+                                .style("fill", function(d) { return color(d.data.key); });
+                        
+                            // 添加图例
+                            var legend = svg.selectAll(".legend")
+                                .data(color.domain())
+                                .enter().append("g")
+                                .attr("class", "legend")
+                                .attr("transform", function(d, i) { return "translate(0," + (i - color.domain().length / 2) * 20 + ")"; });
+                        
+                            legend.append("rect")
+                                .attr("x", radius + 40)
+                                .attr("width", 18)
+                                .attr("height", 18)
+                                .style("fill", color);
+                        
+                            legend.append("text")
+                                .attr("x", radius + 64)
+                                .attr("dy", "1.1em")
+                                .style("text-anchor", "start")
+                                .style("fill", "#0f172a")
+                                .text(function(d) { return d; });
+                            // 添加标题
+                            svg.append("text")
+                                .attr("x", 0)             
+                                .attr("y", -height/2 +20)    
+                                .attr("text-anchor", "middle")  
+                                .style("font-size", "24px") 
+                                .style("font-weight", "600")
+                                .style("fill", "#0f172a")
+                                .text("各种类型流量占比");
+                        </script>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+{% endblock %}
